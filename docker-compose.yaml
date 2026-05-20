@@ -1,0 +1,29 @@
+services:
+  api:
+    build: .
+    environment:
+      MONGO_URI: mongodb://mongodb:27017/booking_mongo
+    ports:
+      - "8083:8080"
+    depends_on:
+      mongodb:
+        condition: service_healthy
+
+  mongodb:
+    image: mongo:7
+    ports:
+      - "27019:27017"
+    volumes:
+      - mongo-data:/data/db
+      - ./schema.js:/docker-entrypoint-initdb.d/01_schema.js:ro
+      - ./data.js:/docker-entrypoint-initdb.d/02_data.js:ro
+      - ./queries.js:/queries.js:ro
+      - ./aggregations.js:/aggregations.js:ro
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  mongo-data:
